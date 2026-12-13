@@ -2,7 +2,6 @@
 import java.sql.PreparedStatement;
 import java.sql.Connection;
 import java.sql.SQLException;
-import javax.swing.JOptionPane;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 
@@ -13,14 +12,14 @@ public class ProdutosDAO {
     ResultSet resultset;
     ArrayList<ProdutosDTO> listagem = new ArrayList<>();
 
-    public void cadastrarProduto(ProdutosDTO produto) {
+    public boolean cadastrarProduto(ProdutosDTO produto) {
 
         String sql = "INSERT INTO produtos (nome, valor, status) VALUES (?, ?, ?)";
 
         try (Connection conn = new conectaDAO().connectDB()) {
 
             if (conn == null) {
-                throw new SQLException("Falha na conexão com o banco.");
+                return false;
             }
 
             try (PreparedStatement prep = conn.prepareStatement(sql)) {
@@ -29,12 +28,12 @@ public class ProdutosDAO {
                 prep.setInt(2, produto.getValor());
                 prep.setString(3, produto.getStatus());
 
-                prep.executeUpdate();
+                return prep.executeUpdate() > 0;
             }
 
         } catch (SQLException erro) {
-            JOptionPane.showMessageDialog(null,
-                    "Erro ao cadastrar: " + erro.getMessage());
+            System.err.println(erro.getMessage());
+            return false;
         }
     }
 
